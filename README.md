@@ -47,7 +47,7 @@ Senzor **HBO Max – prehrávanie** ukáže dostupný názov filmu alebo epizód
 
 Tlačidlo **HBO Max – ďalšia položka** odošle príkaz na ďalšiu položku do Fire TV. Je dostupné pri prehrávaní alebo pauze v HBO Max, keď Fire2MQTT hlási podporu tohto príkazu. Nasledujúci titul vyberá aplikácia HBO Max.
 
-Ak chceš po skončení filmu automaticky spúšťať odporúčania, v nastaveniach prehrávania HBO Max zapni **Automaticky prehrávať odporúčané filmy a seriály**. Konkrétny film vyberieš v aplikácii cez ovládač Fire TV dostupný vo Fire2MQTT. [Nastavenia prehrávania HBO Max](https://help.hbomax.com/us-en/answer/detail/000002541)
+Ak HBO Max v tvojom regióne ponúka automatické prehrávanie odporúčaní po filme, zapni ho v nastaveniach prehrávania. Konkrétny film vyberieš v aplikácii cez ovládač Fire TV dostupný vo Fire2MQTT. [Nastavenia prehrávania HBO Max](https://help.hbomax.com/us-en/answer/detail/000002541)
 
 ## TiviMate – aktuálny kanál a program
 
