@@ -90,7 +90,8 @@ class SleepTimer:
     @callback
     def restore(self, end: datetime, preset: str | None) -> None:
         """Restore a timer after Home Assistant restart."""
-        if end <= dt_util.utcnow():
+        state = self.hass.states.get(self.tv_entity_id)
+        if end <= dt_util.utcnow() or (state is not None and state.state == STATE_OFF):
             return
         self.end = end
         self.preset = preset

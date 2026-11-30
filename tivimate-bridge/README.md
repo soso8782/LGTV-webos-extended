@@ -13,8 +13,7 @@ text, ktorý ukazuje na obrazovke (lišta sa zobrazí pri každom prepnutí kan�
 
 ## 1. Stiahni APK
 
-GitHub → **Releases → TiviMate Channel Bridge (APK)** → `tivimate-channel-bridge.apk`
-(alebo Actions → posledný beh → Artifacts).
+Stiahni `tivimate-channel-bridge.apk` z vydania [TiviMate Channel Bridge (APK)](https://github.com/soso8782/LGTV-webos-extended/releases/tag/tivimate-bridge).
 
 ## 2. Nainštaluj na Fire TV – priamo z Home Assistantu (ADB integrácia)
 
@@ -29,7 +28,8 @@ príkaz nižšie novú službu iba pridá k existujúcim.
      allowlist_external_dirs:
        - /config
    ```
-3. V **Nástroje pre vývojárov → Akcie** spusti postupne (v YAML režime, `IP_HA` nahraď IP adresou HA):
+3. V možnostiach **LG webOS Extras → Konfigurovať** vyber prehrávač Fire TV a skopíruj zobrazenú cestu webhooku pre tento televízor. `WEBHOOK_ID` v príklade nahraď poslednou časťou tejto cesty. `IP_HA` nahraď miestnou IP adresou Home Assistantu.
+4. V **Nástroje pre vývojárov → Akcie** spusti postupne v režime YAML:
    ```yaml
    action: androidtv.upload
    target: {entity_id: media_player.spalna_fire_tv_spalna}
@@ -49,7 +49,7 @@ príkaz nižšie novú službu iba pridá k existujúcim.
    data:
      command: >-
        mkdir -p /sdcard/Android/data/com.jkfran.tivimatebridge/files &&
-       echo 'ha_webhook_url=http://IP_HA:8123/api/webhook/tivimate_channel'
+       echo 'ha_webhook_url=http://IP_HA:8123/api/webhook/WEBHOOK_ID'
        > /sdcard/Android/data/com.jkfran.tivimatebridge/files/config.properties
    ```
    ```yaml
@@ -77,9 +77,10 @@ podpisový kľúč, takže pri aktualizácii najprv `pm uninstall com.jkfran.tiv
 
 ## 3. Home Assistant
 
-Integrácia **LG webOS Extras** prijíma webhook `tivimate_channel` sama a vytvorí senzory
-**TiviMate kanál** a **TiviMate program** (s atribútmi čas, nasledujúci program, číslo kanála, texty).
-Nič ďalšie netreba nastavovať.
+Integrácia **LG webOS Extras** vytvorí senzory **TiviMate kanál** a **TiviMate program** s časom, nasledujúcim programom a číslom kanála.
+Každé Fire TV potrebuje adresu s identifikátorom webhooku svojho televízora. Po zmene adresy vypni a znova zapni službu TiviMate Channel Bridge v nastaveniach zjednodušeného ovládania Fire TV.
+
+Pri aktualizácii z verzie 1.4.0 sa pôvodný webhook `tivimate_channel` zachová pre jednu existujúcu inštanciu. Pri viacerých televízoroch použi pre každý Fire TV samostatnú adresu z nastavení jeho televízora.
 
 ## Údaje, ktoré služba posiela
 

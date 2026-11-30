@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "tivimate-bridge/**"
+      - "!tivimate-bridge/README.md"
       - ".github/workflows/build-tivimate-bridge.yml"
   workflow_dispatch:
 

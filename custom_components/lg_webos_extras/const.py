@@ -11,6 +11,8 @@ CONF_SCREEN_OFF_SEQ = "screen_off_sequence"
 CONF_FIRETV_ENTITY = "firetv_entity"
 CONF_FIRETV_INPUT = "firetv_input"
 CONF_FIRETV_APPS = "firetv_apps"
+CONF_TIVIMATE_WEBHOOK_ID = "tivimate_webhook_id"
+CONF_TIVIMATE_LEGACY_WEBHOOK = "tivimate_legacy_webhook"
 
 FIRE2MQTT_DOMAIN = "fire2mqtt"
 FIRE2MQTT_DEFAULT_PREFIX = "fire2mqtt"

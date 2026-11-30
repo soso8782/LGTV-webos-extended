@@ -16,8 +16,8 @@ from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
-# Same id as the upstream bridge default, so the app works with minimal config.
-WEBHOOK_ID = "tivimate_channel"
+# Retained for one migrated installation that used the upstream bridge default.
+LEGACY_WEBHOOK_ID = "tivimate_channel"
 TIVIMATE_PACKAGE = "ar.tvplayer.tv"
 FIELDS = ("channel", "number", "program", "program_time", "next_program", "source", "texts")
 
@@ -25,11 +25,12 @@ FIELDS = ("channel", "number", "program", "program_time", "next_program", "sourc
 class TiviMateBridge:
     """Holds the last report from the bridge and notifies sensors."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, title: str) -> None:
         self.hass = hass
+        self._title = f"TiviMate Channel Bridge ({title})"
         self.data: dict[str, Any] = {}
         self.updated = None
-        self.registered = False
+        self._registered_ids: set[str] = set()
         self._listeners: list[Callable[[], None]] = []
 
     @callback
@@ -65,30 +66,28 @@ class TiviMateBridge:
             update()
 
     @callback
-    def async_register(self) -> None:
+    def async_register(self, webhook_id: str) -> None:
+        """Register a local POST endpoint for this entry."""
         try:
             webhook.async_register(
                 self.hass,
                 DOMAIN,
-                "TiviMate Channel Bridge",
-                WEBHOOK_ID,
+                self._title,
+                webhook_id,
                 self._handle,
                 local_only=True,
                 allowed_methods=["POST"],
             )
-            self.registered = True
         except ValueError:
-            _LOGGER.warning(
-                "Webhook '%s' is already used (another automation or LG webOS Extras entry); "
-                "TiviMate sensors of this entry will not receive data",
-                WEBHOOK_ID,
-            )
+            _LOGGER.warning("Could not register a TiviMate webhook for %s", self._title)
+        else:
+            self._registered_ids.add(webhook_id)
 
     @callback
     def async_unregister(self) -> None:
-        if self.registered:
-            webhook.async_unregister(self.hass, WEBHOOK_ID)
-            self.registered = False
+        for webhook_id in self._registered_ids:
+            webhook.async_unregister(self.hass, webhook_id)
+        self._registered_ids.clear()
         self._listeners.clear()
 
     async def _handle(self, hass: HomeAssistant, webhook_id: str, request: web.Request) -> web.Response:

@@ -17,6 +17,7 @@
     "step": {
       "init": {
         "title": "Možnosti",
+        "description": "V TiviMate Channel Bridge použi miestnu adresu Home Assistantu a pripoj túto cestu: `{webhook_path}`. Každý Fire TV používa cestu z možností svojho televízora.",
         "data": {
           "warning": "Zobraziť na TV upozornenie 1 minútu pred vypnutím",
           "apps": "Aplikácie vo výbere aplikácií",

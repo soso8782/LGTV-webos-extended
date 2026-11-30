@@ -21,7 +21,7 @@ Všetky entity sa zobrazia priamo na zariadení tvojho televízora.
 
 1. Repozitár: `https://github.com/soso8782/LGTV-webos-extended`
 2. HACS → ⋮ → **Custom repositories** → vlož URL repozitára, typ **Integration**.
-3. Nájdi **LG webOS Extras**. Pri sťahovaní vyber vetvu `main` a potom reštartuj Home Assistant.
+3. Nájdi **LG webOS Extras**, stiahni najnovšie vydanie integrácie a reštartuj Home Assistant.
 4. Nastavenia → Zariadenia a služby → **Pridať integráciu** → **LG webOS Extras** → vyber televízor.
 
 ### Bez GitHubu
@@ -43,8 +43,9 @@ Ak máš k TV pripojený Fire TV s integráciou [Fire2MQTT](https://github.com/H
 
 TiviMate tieto údaje neposiela cez žiadne API, preto je v priečinku [`tivimate-bridge/`](tivimate-bridge/) malá Android aplikácia
 (služba zjednodušeného ovládania), ktorá ich číta z informačnej lišty TiviMate a posiela do HA.
-Integrácia ich prijíma na webhooku `tivimate_channel` a vytvorí senzory **TiviMate kanál** a **TiviMate program**
-(atribúty: číslo kanála, čas programu, nasledujúci program). Návod na inštaláciu je v [tivimate-bridge/README.md](tivimate-bridge/README.md).
+Integrácia vytvorí senzory **TiviMate kanál** a **TiviMate program** s číslom kanála, časom a nasledujúcim programom.
+Každá inštancia má vlastnú cestu webhooku v **Konfigurovať**. Pre každý Fire TV použi cestu z možností jeho televízora.
+[Návod na inštaláciu TiviMate Channel Bridge](tivimate-bridge/README.md).
 
 ## Príklad karty na dashboard
 
