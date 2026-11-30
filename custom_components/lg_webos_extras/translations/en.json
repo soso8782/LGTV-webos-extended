@@ -101,6 +101,9 @@
   },
   "entity": {
     "button": {
+      "hbo_max_next": {
+        "name": "HBO Max – next item"
+      },
       "key_home": {
         "name": "Home"
       },
@@ -312,6 +315,9 @@
     }
   },
   "exceptions": {
+    "hbo_next_unavailable": {
+      "message": "The current HBO Max session on Fire TV does not offer next-item playback."
+    },
     "invalid_sleep_minutes": {
       "message": "Enter a whole number of minutes from 1 to 1440."
     },

@@ -1,7 +1,7 @@
 """Recognize HBO Max names and mirror supported playback metadata."""
 
-from homeassistant.components.media_player.const import MediaPlayerState
-from homeassistant.const import ATTR_ENTITY_ID, STATE_ON, STATE_UNAVAILABLE
+from homeassistant.components.media_player.const import MediaPlayerEntityFeature, MediaPlayerState
+from homeassistant.const import ATTR_ENTITY_ID, ATTR_SUPPORTED_FEATURES, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 import pytest
@@ -124,3 +124,34 @@ async def test_firetv_prefers_the_installed_hbo_source(hass: HomeAssistant) -> N
     )
     assert [call.data["payload"] for call in wake] == ["wake"]
     assert [dict(call.data) for call in launch] == [{ATTR_ENTITY_ID: FIRE_TV, "source": "Max (HBO)"}]
+
+
+async def test_next_button_tracks_hbo_and_next_feature(hass: HomeAssistant) -> None:
+    """Only direct a supported next-track command to the active HBO Max Fire TV."""
+    hass.states.async_set(TV, STATE_ON, {"source": "HDMI 2"})
+    attrs = {"app_id": "com.hbo.hbonow", ATTR_SUPPORTED_FEATURES: 0}
+    hass.states.async_set(FIRE_TV, MediaPlayerState.PLAYING, attrs)
+    _, sensor = await setup_extras(
+        hass, {CONF_FIRETV_ENTITY: FIRE_TV, CONF_FIRETV_INPUT: "HDMI 2"},
+    )
+    registry = er.async_get(hass)
+    entry_id = registry.async_get(sensor).config_entry_id
+    button = registry.async_get_entity_id("button", DOMAIN, f"{entry_id}_hbo_max_next")
+    assert button is not None
+    assert hass.states.get(button).state == STATE_UNAVAILABLE
+
+    attrs[ATTR_SUPPORTED_FEATURES] = MediaPlayerEntityFeature.NEXT_TRACK
+    hass.states.async_set(FIRE_TV, MediaPlayerState.PAUSED, attrs)
+    await hass.async_block_till_done()
+    next_calls = async_mock_service(hass, "media_player", "media_next_track")
+    await hass.services.async_call("button", "press", {ATTR_ENTITY_ID: button}, blocking=True)
+    assert [dict(call.data) for call in next_calls] == [{ATTR_ENTITY_ID: FIRE_TV}]
+
+    hass.states.async_set(FIRE_TV, MediaPlayerState.PLAYING, {**attrs, "app_id": "com.netflix.ninja"})
+    await hass.async_block_till_done()
+    assert hass.states.get(button).state == STATE_UNAVAILABLE
+
+    hass.states.async_set(FIRE_TV, MediaPlayerState.PLAYING, attrs)
+    hass.states.async_set(TV, STATE_ON, {"source": "HDMI 1"})
+    await hass.async_block_till_done()
+    assert hass.states.get(button).state == STATE_UNAVAILABLE

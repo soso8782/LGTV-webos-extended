@@ -101,6 +101,9 @@
   },
   "entity": {
     "button": {
+      "hbo_max_next": {
+        "name": "HBO Max – ďalšia položka"
+      },
       "key_home": {
         "name": "Domov"
       },
@@ -312,6 +315,9 @@
     }
   },
   "exceptions": {
+    "hbo_next_unavailable": {
+      "message": "Aktuálne prehrávanie HBO Max na Fire TV neponúka preskočenie na ďalšiu položku."
+    },
     "invalid_sleep_minutes": {
       "message": "Zadaj celé minúty od 1 do 1440."
     },

@@ -45,6 +45,10 @@ Výber **Aplikácia** rozpoznáva HBO Max aj pod názvami **Max** a **Max (HBO)*
 
 Senzor **HBO Max – prehrávanie** ukáže dostupný názov filmu alebo epizódy a v atribútoch stav, trvanie a pozíciu. Údaje poskytuje prehrávač, keď ich HBO Max sprístupní. Pri prehrávaní priamo na LG TV oficiálna integrácia webOS poskytuje názov spustenej aplikácie, takže senzor vtedy zobrazuje **HBO Max**.
 
+Tlačidlo **HBO Max – ďalšia položka** odošle príkaz na ďalšiu položku do Fire TV. Je dostupné pri prehrávaní alebo pauze v HBO Max, keď Fire2MQTT hlási podporu tohto príkazu. Nasledujúci titul vyberá aplikácia HBO Max.
+
+Ak chceš po skončení filmu automaticky spúšťať odporúčania, v nastaveniach prehrávania HBO Max zapni **Automaticky prehrávať odporúčané filmy a seriály**. Konkrétny film vyberieš v aplikácii cez ovládač Fire TV dostupný vo Fire2MQTT. [Nastavenia prehrávania HBO Max](https://help.hbomax.com/us-en/answer/detail/000002541)
+
 ## TiviMate – aktuálny kanál a program
 
 TiviMate tieto údaje neposiela cez žiadne API, preto je v priečinku [`tivimate-bridge/`](tivimate-bridge/) malá Android aplikácia
