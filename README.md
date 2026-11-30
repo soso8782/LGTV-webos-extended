@@ -1,5 +1,10 @@
 # LG webOS Extras
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="custom_components/lg_webos_extras/brand/dark_logo.png">
+  <img src="custom_components/lg_webos_extras/brand/logo.png" width="270" alt="Logo LG s nápisom Extra">
+</picture>
+
 Doplnok k oficiálnej integrácii **LG webOS TV** v Home Assistante. Pridá k televízoru:
 
 - **Časovač vypnutia** (`select`): Vypnutý / 15 / 30 / 45 / 60 / 90 / 120 / 180 min
@@ -16,7 +21,7 @@ Všetky entity sa zobrazia priamo na zariadení tvojho televízora.
 
 1. Repozitár: `https://github.com/soso8782/LGTV-webos-extended`
 2. HACS → ⋮ → **Custom repositories** → vlož URL repozitára, typ **Integration**.
-3. Nájdi **LG webOS Extras**, stiahni a reštartuj Home Assistant.
+3. Nájdi **LG webOS Extras**. Pri sťahovaní vyber vetvu `main` a potom reštartuj Home Assistant.
 4. Nastavenia → Zariadenia a služby → **Pridať integráciu** → **LG webOS Extras** → vyber televízor.
 
 ### Bez GitHubu
@@ -89,6 +94,7 @@ cards:
 ```
 
 ## Poznámky
+- Logo a ikona sa zobrazujú v nastaveniach integrácií od Home Assistant 2026.3. Podklad loga LG pochádza z [Home Assistant Brands](https://github.com/home-assistant/brands/tree/master/core_brands/lg).
 
 - Časovač beží v Home Assistante, nie vo vstavanom časovači TV (ten LG cez sieťové API nesprístupňuje).
 - Ak TV vypneš inak, časovač sa automaticky zruší.
