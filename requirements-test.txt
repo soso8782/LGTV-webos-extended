@@ -1,1 +1,6 @@
+# Match the Home Assistant 2024.10.4 environment used by the test plugin.
+-c https://raw.githubusercontent.com/home-assistant/core/c09f15b0e9ef645c561410bd6e79543a92c1ccab/homeassistant/package_constraints.txt
 pytest-homeassistant-custom-component==0.13.175
+# Keep APIs required by ACME 2.10 and aiodns 3.2.
+josepy<2
+pycares<5
