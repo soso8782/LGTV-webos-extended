@@ -110,13 +110,13 @@ async def test_firetv_uses_alias_and_exposes_only_active_playback(hass: HomeAssi
 async def test_firetv_prefers_the_installed_hbo_source(hass: HomeAssistant) -> None:
     """Use Fire2MQTT's installed source instead of guessing its package."""
     hass.states.async_set(TV, STATE_ON, {"source": "HDMI 2"})
-    hass.states.async_set(FIRE_TV, MediaPlayerState.IDLE, {"source_list": ["Max (HBO)"]})
     select, _ = await setup_extras(hass, {CONF_FIRETV_ENTITY: FIRE_TV, CONF_FIRETV_INPUT: "HDMI 2"})
     firetv = MockConfigEntry(domain="fire2mqtt", data={"device_id": "fire1"})
     firetv.add_to_hass(hass)
     er.async_get(hass).async_get_or_create(
         "media_player", "fire2mqtt", "fire1", suggested_object_id="fire_tv", config_entry=firetv,
     )
+    hass.states.async_set(FIRE_TV, MediaPlayerState.IDLE, {"source_list": ["Max (HBO)"]})
     wake = async_mock_service(hass, "mqtt", "publish")
     launch = async_mock_service(hass, "media_player", "select_source")
     await hass.services.async_call(
