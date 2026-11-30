@@ -7,6 +7,7 @@ from homeassistant.components import webhook
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -49,11 +50,11 @@ async def test_migrated_entries_keep_separate_webhooks(hass: HomeAssistant) -> N
         domain=DOMAIN,
         data={CONF_TV_ENTITY: "media_player.bedroom"},
     )
-    living_room.add_to_hass(hass)
     bedroom.add_to_hass(hass)
+    living_room.add_to_hass(hass)
 
-    assert await hass.config_entries.async_setup(bedroom.entry_id)
-    assert await hass.config_entries.async_setup(living_room.entry_id)
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
     living_id = living_room.data[CONF_TIVIMATE_WEBHOOK_ID]
     bedroom_id = bedroom.data[CONF_TIVIMATE_WEBHOOK_ID]
     assert living_id != bedroom_id
