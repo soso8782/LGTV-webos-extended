@@ -31,7 +31,6 @@ MACRO_KEY_DELAY = 0.7  # seconds between key presses
 
 # Used to pick default apps from the TV source list when none are configured.
 DEFAULT_APP_KEYWORDS = ("netflix", "hbo", "tivimate")
-DEFAULT_APP_EXACT = ("max",)
 
 WEBOSTV_DOMAIN = "webostv"
 

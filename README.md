@@ -39,6 +39,12 @@ Ak máš k TV pripojený Fire TV s integráciou [Fire2MQTT](https://github.com/H
 
 Ďalšie aplikácie pridáš rovnako (názov balíčka nájdeš napr. v atribúte `app_id` prehrávača Fire2MQTT, keď je aplikácia spustená).
 
+## HBO Max – stav a prehrávanie
+
+Výber **Aplikácia** rozpoznáva HBO Max aj pod názvami **Max** a **Max (HBO)**. Pri použití Fire2MQTT nastav prehrávač aj jeho HDMI vstup vo **Všeobecných nastaveniach** integrácie, aby sa údaje zobrazovali pri sledovaní Fire TV.
+
+Senzor **HBO Max – prehrávanie** ukáže dostupný názov filmu alebo epizódy a v atribútoch stav, trvanie a pozíciu. Údaje poskytuje prehrávač, keď ich HBO Max sprístupní. Pri prehrávaní priamo na LG TV oficiálna integrácia webOS poskytuje názov spustenej aplikácie, takže senzor vtedy zobrazuje **HBO Max**.
+
 ## TiviMate – aktuálny kanál a program
 
 TiviMate tieto údaje neposiela cez žiadne API, preto je v priečinku [`tivimate-bridge/`](tivimate-bridge/) malá Android aplikácia

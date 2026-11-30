@@ -273,6 +273,9 @@
       }
     },
     "sensor": {
+      "hbo_max_playback": {
+        "name": "HBO Max – prehrávanie"
+      },
       "sleep_timer_end": {
         "name": "Časovač vypne TV o"
       },

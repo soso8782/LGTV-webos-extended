@@ -10,7 +10,8 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.event import async_track_state_change_event
 
-from .const import CONF_TV_ENTITY, DEFAULT_APP_EXACT, DEFAULT_APP_KEYWORDS, DOMAIN
+from .apps import is_hbo_max
+from .const import CONF_TV_ENTITY, DEFAULT_APP_KEYWORDS, DOMAIN
 
 
 def default_apps(sources: list[str]) -> list[str]:
@@ -18,7 +19,7 @@ def default_apps(sources: list[str]) -> list[str]:
     picked = []
     for name in sources:
         low = name.lower().strip()
-        if low in DEFAULT_APP_EXACT or any(k in low for k in DEFAULT_APP_KEYWORDS):
+        if is_hbo_max(name) or any(k in low for k in DEFAULT_APP_KEYWORDS):
             picked.append(name)
     return picked
 

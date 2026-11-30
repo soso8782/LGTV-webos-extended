@@ -7,11 +7,13 @@ from collections.abc import Mapping
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_ENTITY_ID
-from homeassistant.core import HomeAssistant
+from homeassistant.components.media_player.const import MediaPlayerState
+from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
+from .apps import HBO_MAX_APP_IDS, is_hbo_max, is_hbo_max_player, normalize_app
 from .const import (
     CONF_FIRETV_APPS,
     CONF_FIRETV_ENTITY,
@@ -61,7 +63,45 @@ class TvControls:
         state = self.hass.states.get(entity_id) if entity_id else None
         return state.attributes.get(name) if state else None
 
+    @property
+    def active_tv(self) -> State | None:
+        """Return the powered-on LG player, including while its media is paused."""
+        tv = self.hass.states.get(self.tv)
+        if tv is not None and tv.state in (
+            MediaPlayerState.ON, MediaPlayerState.IDLE, MediaPlayerState.PLAYING,
+            MediaPlayerState.PAUSED, MediaPlayerState.BUFFERING,
+        ):
+            return tv
+        return None
+
+    @property
+    def active_firetv(self) -> State | None:
+        """Return the Fire TV player when the TV is tuned to its input."""
+        if not self.firetv or not self.firetv_input:
+            return None
+        tv = self.active_tv
+        firetv = self.hass.states.get(self.firetv)
+        if tv is None or firetv is None:
+            return None
+        if firetv.state in (STATE_OFF, MediaPlayerState.STANDBY, STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return None
+        if normalize_app(tv.attributes.get("source")) != normalize_app(self.firetv_input):
+            return None
+        return firetv
+
+    @property
+    def hbo_max_player(self) -> State | None:
+        """Return the active TV or Fire TV player when it is on HBO Max."""
+        player = self.active_firetv or self.active_tv
+        if player is not None and is_hbo_max_player(player):
+            return player
+        return None
+
     async def async_select_source(self, source: str) -> None:
+        if is_hbo_max(source):
+            sources = self.state_attribute(self.tv, "source_list") or []
+            if source not in sources:
+                source = next((name for name in sources if is_hbo_max(name)), source)
         await self.hass.services.async_call(
             "media_player", "select_source",
             {ATTR_ENTITY_ID: self.tv, "source": source}, blocking=True,
@@ -96,6 +136,17 @@ class TvControls:
         await self.hass.services.async_call(
             "mqtt", "publish", {"topic": f"{topic}/power", "payload": "wake"}, blocking=True,
         )
+        if normalize_app(package) in HBO_MAX_APP_IDS:
+            sources = self.state_attribute(self.firetv, "source_list") or []
+            if installed_name := next((name for name in sources if is_hbo_max(name)), None):
+                await self.hass.services.async_call(
+                    "media_player", "select_source",
+                    {ATTR_ENTITY_ID: self.firetv, "source": installed_name}, blocking=True,
+                )
+                return
+            active_package = self.state_attribute(self.firetv, "app_id")
+            if normalize_app(active_package) in HBO_MAX_APP_IDS:
+                package = active_package
         await self.hass.services.async_call(
             "mqtt", "publish", {"topic": f"{topic}/launch", "payload": package}, blocking=True,
         )

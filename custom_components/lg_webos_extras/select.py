@@ -8,6 +8,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 
 from . import ExtrasConfigEntry
+from .apps import HBO_MAX, is_hbo_max, is_hbo_max_player, normalize_app
 from .const import CONF_APPS, SLEEP_CUSTOM, SLEEP_OFF, SLEEP_OPTIONS, SOUND_OUTPUTS
 from .entity import ExtrasEntity, default_apps
 from .sleep_timer import SleepTimer
@@ -108,31 +109,54 @@ class AppSelect(ExtrasEntity, SelectEntity):
             )
 
     @property
+    def _tv_apps(self) -> list[str]:
+        if not self._configured and not self._controls.firetv:
+            return default_apps(list(self._controls.state_attribute(self._tv, "source_list") or []))
+        return self._configured
+
+    @property
     def options(self) -> list[str]:
-        tv_apps = self._configured
-        if not tv_apps and not self._controls.firetv:
-            tv_apps = default_apps(list(self._controls.state_attribute(self._tv, "source_list") or []))
-        # Fire TV apps first; TV apps with the same name are skipped.
-        return [*self._controls.firetv_apps, *(a for a in tv_apps if a not in self._controls.firetv_apps)]
+        # Fire TV apps take priority when both players use the same label.
+        choices = list(dict.fromkeys([*self._controls.firetv_apps, *self._tv_apps]))
+        if self._controls.hbo_max_player is not None and not any(map(is_hbo_max, choices)):
+            choices.append(HBO_MAX)
+        return choices
 
     @property
     def available(self) -> bool:
-        return self.tv_on and bool(self.options)
+        return self._controls.active_tv is not None and bool(self.options)
 
     @property
     def current_option(self) -> str | None:
-        tv_source = self._controls.state_attribute(self._tv, "source")
-        if self._controls.firetv and self._controls.firetv_input and tv_source == self._controls.firetv_input:
-            ft_source = str(self._controls.state_attribute(self._controls.firetv, "source") or "").lower()
-            ft_app = str(self._controls.state_attribute(self._controls.firetv, "app_id") or "").lower()
-            for name, package in self._controls.firetv_apps.items():
-                if ft_source == name.lower() or ft_app == package.lower():
+        if player := self._controls.active_firetv:
+            app_id = normalize_app(player.attributes.get("app_id"))
+            names = {
+                normalize_app(player.attributes.get("source")),
+                normalize_app(player.attributes.get("app_name")),
+            }
+            apps = self._controls.firetv_apps
+            for name, package in apps.items():
+                if app_id == normalize_app(package):
                     return name
+            for name in apps:
+                if normalize_app(name) in names:
+                    return name
+            if is_hbo_max_player(player):
+                return next((name for name in self.options if is_hbo_max(name)), HBO_MAX)
             return None
-        return tv_source if tv_source in self.options else None
+
+        tv_source = self._controls.state_attribute(self._tv, "source")
+        choices = self.options
+        if self._controls.hbo_max_player is not None:
+            if tv_source in choices and is_hbo_max(tv_source):
+                return tv_source
+            return next((name for name in [*self._tv_apps, *choices] if is_hbo_max(name)), HBO_MAX)
+        return tv_source if tv_source in choices else None
 
     async def async_select_option(self, option: str) -> None:
         if option in self._controls.firetv_apps:
             await self._controls.async_launch_firetv(option)
-        else:
-            await self._controls.async_select_source(option)
+            return
+        if is_hbo_max(option) and self._controls.active_firetv and self.current_option == option:
+            return
+        await self._controls.async_select_source(option)
