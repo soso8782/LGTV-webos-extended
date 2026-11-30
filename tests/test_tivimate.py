@@ -92,7 +92,12 @@ async def test_new_entry_displays_webhook_path(hass: HomeAssistant) -> None:
     webhook_id = entry.data[CONF_TIVIMATE_WEBHOOK_ID]
     assert len(webhook_id) == 64
     options = await hass.config_entries.options.async_init(entry.entry_id)
-    assert options["type"] is FlowResultType.FORM
+    assert options["type"] is FlowResultType.MENU
     assert options["description_placeholders"]["webhook_path"] == webhook.async_generate_path(webhook_id)
+    general = await hass.config_entries.options.async_configure(
+        options["flow_id"], {"next_step_id": "general"},
+    )
+    assert general["step_id"] == "general"
+    assert general["type"] is FlowResultType.FORM
     assert await post_channel(hass, webhook_id, "New TV") == "ok"
     assert not await post_channel(hass, LEGACY_WEBHOOK_ID, "Legacy")

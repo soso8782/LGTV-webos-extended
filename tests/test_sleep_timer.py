@@ -23,6 +23,8 @@ from custom_components.lg_webos_extras.const import (
 TV = "media_player.test_tv"
 END_SENSOR = "sensor.test_tv_sleep_timer_end"
 TIMER_SELECT = "select.test_tv_sleep_timer"
+CUSTOM_NUMBER = "number.test_tv_custom_sleep_timer"
+EXTEND_BUTTON = "button.test_tv_extend_sleep_timer"
 
 
 @pytest.fixture
@@ -42,6 +44,14 @@ async def entry(hass: HomeAssistant, enable_custom_integrations) -> MockConfigEn
     registry.async_get_or_create(
         "select", DOMAIN, f"{entry.entry_id}_sleep_timer",
         suggested_object_id=TIMER_SELECT.split(".")[1],
+    )
+    registry.async_get_or_create(
+        "number", DOMAIN, f"{entry.entry_id}_custom_sleep_timer",
+        suggested_object_id=CUSTOM_NUMBER.split(".")[1],
+    )
+    registry.async_get_or_create(
+        "button", DOMAIN, f"{entry.entry_id}_sleep_timer_extend",
+        suggested_object_id=EXTEND_BUTTON.split(".")[1],
     )
     return entry
 
@@ -110,3 +120,39 @@ async def test_ignores_stale_timer(
     await hass.async_block_till_done()
     assert hass.states.get(TIMER_SELECT).state == "off"
     assert hass.states.get(END_SENSOR).state == STATE_UNKNOWN
+
+
+async def test_custom_timer_and_extend_button(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """A custom duration starts the timer, and extending cancels its original deadline."""
+    hass.states.async_set(TV, STATE_ON)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    off = async_mock_service(hass, "media_player", "turn_off")
+    async_mock_service(hass, "webostv", "command")
+
+    await hass.services.async_call(
+        "number", "set_value", {ATTR_ENTITY_ID: CUSTOM_NUMBER, "value": 23}, blocking=True,
+    )
+    assert float(hass.states.get(CUSTOM_NUMBER).state) == 23
+    assert hass.states.get(TIMER_SELECT).state == "custom"
+    old_end = dt_util.parse_datetime(hass.states.get(END_SENSOR).state)
+
+    await hass.services.async_call(
+        "button", "press", {ATTR_ENTITY_ID: EXTEND_BUTTON}, blocking=True,
+    )
+    end = dt_util.parse_datetime(hass.states.get(END_SENSOR).state)
+    assert end == old_end + timedelta(minutes=15)
+    assert hass.states.get(TIMER_SELECT).state == "custom"
+
+    async_fire_time_changed(hass, old_end + timedelta(seconds=1))
+    await hass.async_block_till_done()
+    assert not off
+
+    async_fire_time_changed(hass, end + timedelta(seconds=1))
+    await hass.async_block_till_done()
+    assert len(off) == 1
+
+    await hass.services.async_call(
+        "button", "press", {ATTR_ENTITY_ID: EXTEND_BUTTON}, blocking=True,
+    )
+    assert hass.states.get(TIMER_SELECT).state == "15"

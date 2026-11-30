@@ -28,7 +28,7 @@ príkaz nižšie novú službu iba pridá k existujúcim.
      allowlist_external_dirs:
        - /config
    ```
-3. V možnostiach **LG webOS Extras → Konfigurovať** vyber prehrávač Fire TV a skopíruj zobrazenú cestu webhooku pre tento televízor. `WEBHOOK_ID` v príklade nahraď poslednou časťou tejto cesty. `IP_HA` nahraď miestnou IP adresou Home Assistantu.
+3. V **LG webOS Extras → Konfigurovať** skopíruj zobrazenú cestu webhooku pre tento televízor. Prehrávač Fire TV vyber vo **Všeobecných nastaveniach**. `WEBHOOK_ID` v príklade nahraď poslednou časťou tejto cesty. `IP_HA` nahraď miestnou IP adresou Home Assistantu.
 4. V **Nástroje pre vývojárov → Akcie** spusti postupne v režime YAML:
    ```yaml
    action: androidtv.upload

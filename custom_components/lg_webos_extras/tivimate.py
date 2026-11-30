@@ -9,7 +9,9 @@ from typing import Any
 from aiohttp import web
 
 from homeassistant.components import webhook
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.components.media_player.const import MediaPlayerState
+from homeassistant.const import STATE_OFF, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, State, callback
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
@@ -20,6 +22,14 @@ _LOGGER = logging.getLogger(__name__)
 LEGACY_WEBHOOK_ID = "tivimate_channel"
 TIVIMATE_PACKAGE = "ar.tvplayer.tv"
 FIELDS = ("channel", "number", "program", "program_time", "next_program", "source", "texts")
+
+
+def is_tivimate_active(state: State) -> bool:
+    """Return whether the Fire TV is running TiviMate."""
+    app = state.attributes.get("app_id") or state.attributes.get("source")
+    return app in (TIVIMATE_PACKAGE, "TiviMate") and state.state not in (
+        STATE_OFF, MediaPlayerState.STANDBY, STATE_UNAVAILABLE, STATE_UNKNOWN,
+    )
 
 
 class TiviMateBridge:

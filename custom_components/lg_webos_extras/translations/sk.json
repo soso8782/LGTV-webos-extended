@@ -18,6 +18,16 @@
       "init": {
         "title": "Možnosti",
         "description": "V TiviMate Channel Bridge použi miestnu adresu Home Assistantu a pripoj túto cestu: `{webhook_path}`. Každý Fire TV používa cestu z možností svojho televízora.",
+        "menu_options": {
+          "general": "Všeobecné nastavenia",
+          "movie": "Režim Film",
+          "gaming": "Režim Hranie",
+          "night": "Režim Noc",
+          "reminders": "Pripomienky TiviMate"
+        }
+      },
+      "general": {
+        "title": "Všeobecné nastavenia",
         "data": {
           "warning": "Zobraziť na TV upozornenie 1 minútu pred vypnutím",
           "apps": "Aplikácie vo výbere aplikácií",
@@ -32,7 +42,61 @@
           "firetv_input": "napr. HDMI 2 – TV sa naň prepne pred spustením aplikácie",
           "firetv_apps": "Oddelené čiarkou, napr. Netflix=com.netflix.ninja, HBO Max=com.wbd.stream, TiviMate=ar.tvplayer.tv"
         }
+      },
+      "movie": {
+        "title": "Režim Film",
+        "description": "Vyber nastavenia, ktoré má tlačidlo použiť na zapnutom TV. Prázdne polia sa preskočia.",
+        "data": {
+          "source": "Vstup alebo aplikácia TV",
+          "firetv_app": "Aplikácia na Fire TV",
+          "sound_output": "Zvukový výstup",
+          "volume": "Hlasitosť TV"
+        },
+        "data_description": {
+          "source": "Môžeš zadať aj názov vstupu ručne, napríklad HDMI 1.",
+          "firetv_app": "Vyber buď vstup TV, alebo aplikáciu na Fire TV. Aplikácie pridáš vo Všeobecných nastaveniach."
+        }
+      },
+      "gaming": {
+        "title": "Režim Hranie",
+        "description": "Vyber nastavenia, ktoré má tlačidlo použiť na zapnutom TV. Prázdne polia sa preskočia.",
+        "data": {
+          "source": "Vstup alebo aplikácia TV",
+          "firetv_app": "Aplikácia na Fire TV",
+          "sound_output": "Zvukový výstup",
+          "volume": "Hlasitosť TV"
+        },
+        "data_description": {
+          "source": "Môžeš zadať aj názov vstupu ručne, napríklad HDMI 1.",
+          "firetv_app": "Vyber buď vstup TV, alebo aplikáciu na Fire TV. Aplikácie pridáš vo Všeobecných nastaveniach."
+        }
+      },
+      "night": {
+        "title": "Režim Noc",
+        "description": "Vyber nastavenia, ktoré má tlačidlo použiť na zapnutom TV. Prázdne polia sa preskočia.",
+        "data": {
+          "source": "Vstup alebo aplikácia TV",
+          "firetv_app": "Aplikácia na Fire TV",
+          "sound_output": "Zvukový výstup",
+          "volume": "Hlasitosť TV"
+        },
+        "data_description": {
+          "source": "Môžeš zadať aj názov vstupu ručne, napríklad HDMI 1.",
+          "firetv_app": "Vyber buď vstup TV, alebo aplikáciu na Fire TV. Aplikácie pridáš vo Všeobecných nastaveniach."
+        }
+      },
+      "reminders": {
+        "title": "Pripomienky TiviMate",
+        "description": "Pripomienky sa zobrazujú medzi oznámeniami Home Assistantu. TiviMate musí poslať čas aktuálneho a názov nasledujúceho programu.",
+        "data": {
+          "tivimate_reminder": "Upozorniť na nasledujúci program",
+          "tivimate_reminder_minutes": "Minúty pred začiatkom"
+        }
       }
+    },
+    "error": {
+      "mode_input_conflict": "Vyber iba vstup TV alebo aplikáciu na Fire TV.",
+      "mode_app_missing": "Vyber aplikáciu z aktuálne nastaveného Fire TV."
     }
   },
   "entity": {
@@ -162,20 +226,33 @@
       },
       "key_9": {
         "name": "Číslo 9"
+      },
+      "mode_movie": {
+        "name": "Režim Film"
+      },
+      "mode_gaming": {
+        "name": "Režim Hranie"
+      },
+      "mode_night": {
+        "name": "Režim Noc"
+      },
+      "sleep_timer_extend": {
+        "name": "Časovač +15 minút"
       }
     },
     "select": {
       "sleep_timer": {
         "name": "Časovač vypnutia",
         "state": {
-          "off": "Vypnutý",
           "15": "15 min",
           "30": "30 min",
           "45": "45 min",
           "60": "60 min",
           "90": "90 min",
           "120": "120 min",
-          "180": "180 min"
+          "180": "180 min",
+          "off": "Vypnutý",
+          "custom": "Vlastný čas"
         }
       },
       "sound_output": {
@@ -210,6 +287,36 @@
       "screen": {
         "name": "Obrazovka"
       }
+    },
+    "number": {
+      "custom_sleep_timer": {
+        "name": "Vlastná dĺžka časovača"
+      }
+    }
+  },
+  "selector": {
+    "mode_sound_output": {
+      "options": {
+        "tv_speaker": "Reproduktory TV",
+        "external_arc": "HDMI ARC",
+        "external_optical": "Optický",
+        "bt_soundbar": "Bluetooth",
+        "tv_external_speaker": "TV + externý reproduktor",
+        "tv_speaker_headphone": "Reproduktory TV + slúchadlá",
+        "headphone": "Slúchadlá",
+        "lineout": "Linkový výstup"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_sleep_minutes": {
+      "message": "Zadaj celé minúty od 1 do 1440."
+    },
+    "firetv_app_missing": {
+      "message": "Aplikácia {app} chýba v nastaveniach Fire TV."
+    },
+    "firetv_device_missing": {
+      "message": "Fire2MQTT zariadenie sa nenašlo. Skontroluj možnosti integrácie."
     }
   }
 }

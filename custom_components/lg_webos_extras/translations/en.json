@@ -18,6 +18,16 @@
       "init": {
         "title": "Options",
         "description": "For TiviMate Channel Bridge, use your local Home Assistant URL followed by this path: `{webhook_path}`. Use the path shown for the TV paired with that Fire TV.",
+        "menu_options": {
+          "general": "General settings",
+          "movie": "Movie mode",
+          "gaming": "Gaming mode",
+          "night": "Night mode",
+          "reminders": "TiviMate reminders"
+        }
+      },
+      "general": {
+        "title": "General settings",
         "data": {
           "warning": "Show a warning on the TV 1 minute before it turns off",
           "apps": "Apps shown in the app selector",
@@ -32,7 +42,61 @@
           "firetv_input": "e.g. HDMI 2 – the TV switches to it before launching the app",
           "firetv_apps": "Comma separated, e.g. Netflix=com.netflix.ninja, HBO Max=com.wbd.stream, TiviMate=ar.tvplayer.tv"
         }
+      },
+      "movie": {
+        "title": "Movie mode",
+        "description": "Choose the settings the button applies while the TV is on. Blank fields are skipped.",
+        "data": {
+          "source": "TV input or app",
+          "firetv_app": "Fire TV app",
+          "sound_output": "Sound output",
+          "volume": "TV volume"
+        },
+        "data_description": {
+          "source": "You can also enter a source name such as HDMI 1.",
+          "firetv_app": "Choose a TV input or a Fire TV app. You can add apps in General settings."
+        }
+      },
+      "gaming": {
+        "title": "Gaming mode",
+        "description": "Choose the settings the button applies while the TV is on. Blank fields are skipped.",
+        "data": {
+          "source": "TV input or app",
+          "firetv_app": "Fire TV app",
+          "sound_output": "Sound output",
+          "volume": "TV volume"
+        },
+        "data_description": {
+          "source": "You can also enter a source name such as HDMI 1.",
+          "firetv_app": "Choose a TV input or a Fire TV app. You can add apps in General settings."
+        }
+      },
+      "night": {
+        "title": "Night mode",
+        "description": "Choose the settings the button applies while the TV is on. Blank fields are skipped.",
+        "data": {
+          "source": "TV input or app",
+          "firetv_app": "Fire TV app",
+          "sound_output": "Sound output",
+          "volume": "TV volume"
+        },
+        "data_description": {
+          "source": "You can also enter a source name such as HDMI 1.",
+          "firetv_app": "Choose a TV input or a Fire TV app. You can add apps in General settings."
+        }
+      },
+      "reminders": {
+        "title": "TiviMate reminders",
+        "description": "Reminders appear in Home Assistant notifications. TiviMate must report the current programme time and the next programme title.",
+        "data": {
+          "tivimate_reminder": "Notify about the next programme",
+          "tivimate_reminder_minutes": "Minutes before the programme starts"
+        }
       }
+    },
+    "error": {
+      "mode_input_conflict": "Choose either the TV source or the Fire TV app.",
+      "mode_app_missing": "Choose an app from the configured Fire TV."
     }
   },
   "entity": {
@@ -162,20 +226,33 @@
       },
       "key_9": {
         "name": "Number 9"
+      },
+      "mode_movie": {
+        "name": "Movie mode"
+      },
+      "mode_gaming": {
+        "name": "Gaming mode"
+      },
+      "mode_night": {
+        "name": "Night mode"
+      },
+      "sleep_timer_extend": {
+        "name": "Sleep timer +15 minutes"
       }
     },
     "select": {
       "sleep_timer": {
         "name": "Sleep timer",
         "state": {
-          "off": "Off",
           "15": "15 min",
           "30": "30 min",
           "45": "45 min",
           "60": "60 min",
           "90": "90 min",
           "120": "120 min",
-          "180": "180 min"
+          "180": "180 min",
+          "off": "Off",
+          "custom": "Custom duration"
         }
       },
       "sound_output": {
@@ -210,6 +287,36 @@
       "screen": {
         "name": "Screen"
       }
+    },
+    "number": {
+      "custom_sleep_timer": {
+        "name": "Custom sleep timer duration"
+      }
+    }
+  },
+  "selector": {
+    "mode_sound_output": {
+      "options": {
+        "tv_speaker": "TV speakers",
+        "external_arc": "HDMI ARC",
+        "external_optical": "Optical",
+        "bt_soundbar": "Bluetooth",
+        "tv_external_speaker": "TV + external speaker",
+        "tv_speaker_headphone": "TV speakers + headphones",
+        "headphone": "Headphones",
+        "lineout": "Line out"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_sleep_minutes": {
+      "message": "Enter a whole number of minutes from 1 to 1440."
+    },
+    "firetv_app_missing": {
+      "message": "The app {app} is missing from the Fire TV settings."
+    },
+    "firetv_device_missing": {
+      "message": "The Fire2MQTT device was not found. Check the integration options."
     }
   }
 }

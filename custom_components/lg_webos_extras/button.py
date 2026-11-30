@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import ExtrasConfigEntry
-from .const import REMOTE_BUTTONS, WEBOSTV_DOMAIN
+from .const import CONF_MODES, REMOTE_BUTTONS, TV_MODES, WEBOSTV_DOMAIN
 from .entity import ExtrasEntity
 
 ICONS = {
@@ -47,9 +47,51 @@ ICONS = {
 async def async_setup_entry(
     hass: HomeAssistant, entry: ExtrasConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    async_add_entities(
-        RemoteButton(hass, entry, key, enabled) for key, enabled in REMOTE_BUTTONS
-    )
+    modes = entry.options.get(CONF_MODES, {})
+    async_add_entities([
+        *(RemoteButton(hass, entry, key, enabled) for key, enabled in REMOTE_BUTTONS),
+        ExtendSleepTimerButton(hass, entry),
+        *(ModeButton(hass, entry, mode) for mode in TV_MODES if modes.get(mode)),
+    ])
+
+
+class ExtendSleepTimerButton(ExtrasEntity, ButtonEntity):
+    """Add 15 minutes to the sleep timer."""
+
+    _attr_translation_key = "sleep_timer_extend"
+    _attr_icon = "mdi:timer-plus-outline"
+
+    def __init__(self, hass: HomeAssistant, entry: ExtrasConfigEntry) -> None:
+        super().__init__(hass, entry, "sleep_timer_extend")
+        self._timer = entry.runtime_data.timer
+
+    @property
+    def available(self) -> bool:
+        return self.tv_on
+
+    async def async_press(self) -> None:
+        self._timer.extend()
+
+
+MODE_ICONS = {"movie": "mdi:movie-open", "gaming": "mdi:gamepad-variant", "night": "mdi:weather-night"}
+
+
+class ModeButton(ExtrasEntity, ButtonEntity):
+    """Apply the TV settings configured for one mode."""
+
+    def __init__(self, hass: HomeAssistant, entry: ExtrasConfigEntry, mode: str) -> None:
+        super().__init__(hass, entry, f"mode_{mode}")
+        self._attr_translation_key = f"mode_{mode}"
+        self._attr_icon = MODE_ICONS[mode]
+        self._settings = entry.options[CONF_MODES][mode]
+        self._controls = entry.runtime_data.controls
+
+    @property
+    def available(self) -> bool:
+        return self.tv_on
+
+    async def async_press(self) -> None:
+        await self._controls.async_apply_mode(self._settings)
 
 
 class RemoteButton(ExtrasEntity, ButtonEntity):

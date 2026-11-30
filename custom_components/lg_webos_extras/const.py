@@ -13,6 +13,15 @@ CONF_FIRETV_INPUT = "firetv_input"
 CONF_FIRETV_APPS = "firetv_apps"
 CONF_TIVIMATE_WEBHOOK_ID = "tivimate_webhook_id"
 CONF_TIVIMATE_LEGACY_WEBHOOK = "tivimate_legacy_webhook"
+CONF_TIVIMATE_REMINDER = "tivimate_reminder"
+CONF_TIVIMATE_REMINDER_MINUTES = "tivimate_reminder_minutes"
+
+CONF_MODES = "modes"
+CONF_MODE_SOURCE = "source"
+CONF_MODE_FIRETV_APP = "firetv_app"
+CONF_MODE_SOUND_OUTPUT = "sound_output"
+CONF_MODE_VOLUME = "volume"
+TV_MODES = ("movie", "gaming", "night")
 
 FIRE2MQTT_DOMAIN = "fire2mqtt"
 FIRE2MQTT_DEFAULT_PREFIX = "fire2mqtt"
@@ -26,13 +35,18 @@ DEFAULT_APP_EXACT = ("max",)
 
 WEBOSTV_DOMAIN = "webostv"
 
-# Sleep timer presets (minutes). "off" = timer not running.
+# Sleep timer presets (minutes).
+SLEEP_CUSTOM = "custom"
+DEFAULT_CUSTOM_SLEEP_MINUTES = 30
+MAX_CUSTOM_SLEEP_MINUTES = 1440
+SLEEP_EXTENSION_MINUTES = 15
 SLEEP_OFF = "off"
 SLEEP_PRESETS = ["15", "30", "45", "60", "90", "120", "180"]
-SLEEP_OPTIONS = [SLEEP_OFF, *SLEEP_PRESETS]
+SLEEP_OPTIONS = [SLEEP_OFF, *SLEEP_PRESETS, SLEEP_CUSTOM]
 
 # Seconds before turning off when a warning toast is shown on the TV.
 WARNING_SECONDS = 60
+DEFAULT_REMINDER_MINUTES = 5
 
 # Remote buttons: (webOS key, enabled by default)
 REMOTE_BUTTONS: list[tuple[str, bool]] = [

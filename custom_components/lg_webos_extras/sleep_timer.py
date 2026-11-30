@@ -14,7 +14,13 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from .const import WARNING_SECONDS, WEBOSTV_DOMAIN
+from .const import (
+    DEFAULT_CUSTOM_SLEEP_MINUTES,
+    SLEEP_CUSTOM,
+    SLEEP_EXTENSION_MINUTES,
+    WARNING_SECONDS,
+    WEBOSTV_DOMAIN,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,6 +32,7 @@ class SleepTimer:
         self.hass = hass
         self.tv_entity_id = tv_entity_id
         self.warning = warning
+        self.custom_minutes = DEFAULT_CUSTOM_SLEEP_MINUTES
         self.end: datetime | None = None
         self.preset: str | None = None
         self._unsub_fire: CALLBACK_TYPE | None = None
@@ -88,6 +95,24 @@ class SleepTimer:
         self._notify()
 
     @callback
+    def start_custom(self, minutes: int) -> None:
+        """Save the custom duration and start the countdown."""
+        self.custom_minutes = minutes
+        self.start(minutes, preset=SLEEP_CUSTOM)
+
+    @callback
+    def extend(self) -> None:
+        """Add 15 minutes to the current deadline, or start a 15-minute timer."""
+        now = dt_util.utcnow()
+        if self.end is None or self.end <= now:
+            self.start(SLEEP_EXTENSION_MINUTES, preset=str(SLEEP_EXTENSION_MINUTES))
+            return
+        self.end += timedelta(minutes=SLEEP_EXTENSION_MINUTES)
+        self.preset = SLEEP_CUSTOM
+        self._schedule()
+        self._notify()
+
+    @callback
     def restore(self, end: datetime, preset: str | None) -> None:
         """Restore a timer after Home Assistant restart."""
         state = self.hass.states.get(self.tv_entity_id)
@@ -123,7 +148,13 @@ class SleepTimer:
         if self.warning and warn_at > dt_util.utcnow():
             self._unsub_warn = async_track_point_in_utc_time(self.hass, self._warn, warn_at)
 
-    async def _warn(self, _now: datetime) -> None:
+    async def _warn(self, when: datetime) -> None:
+        if (
+            self._unsub_warn is None
+            or self.end is None
+            or self.end - timedelta(seconds=WARNING_SECONDS) != when
+        ):
+            return
         self._unsub_warn = None
         try:
             await self.hass.services.async_call(
@@ -139,8 +170,10 @@ class SleepTimer:
         except Exception as err:  # noqa: BLE001 - a missing toast must not break the timer
             _LOGGER.debug("Could not show warning toast: %s", err)
 
-    async def _fire(self, _now: datetime) -> None:
-        self._unsub_fire = None
+    async def _fire(self, when: datetime) -> None:
+        if self._unsub_fire is None or self.end != when:
+            return
+        self._cancel_jobs()
         self.end = None
         self.preset = None
         self._notify()

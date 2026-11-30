@@ -15,7 +15,7 @@ from . import ExtrasConfigEntry
 from .const import CONF_FIRETV_ENTITY
 from .entity import ExtrasEntity
 from .sleep_timer import SleepTimer
-from .tivimate import FIELDS, TIVIMATE_PACKAGE, TiviMateBridge
+from .tivimate import FIELDS, TiviMateBridge, is_tivimate_active
 
 ATTR_PRESET = "preset"
 
@@ -96,10 +96,7 @@ class _TiviMateSensor(ExtrasEntity, RestoreEntity, SensorEntity):
         if not self._firetv:
             return True
         state = self.hass.states.get(self._firetv)
-        if state is None:
-            return True
-        app = state.attributes.get("app_id") or state.attributes.get("source")
-        return app in (TIVIMATE_PACKAGE, "TiviMate") and state.state not in ("off", "standby")
+        return state is None or is_tivimate_active(state)
 
     @property
     def native_value(self) -> str | None:

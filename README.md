@@ -7,7 +7,7 @@
 
 Doplnok k oficiálnej integrácii **LG webOS TV** v Home Assistante. Pridá k televízoru:
 
-- **Časovač vypnutia** (`select`): Vypnutý / 15 / 30 / 45 / 60 / 90 / 120 / 180 min
+- **Časovač vypnutia** (`select`) s predvoľbami, vlastnou dĺžkou a tlačidlom **+15 minút**
 - **Senzor**, ktorý ukazuje, kedy časovač vypne TV (časovač prežije aj reštart HA)
 - **Upozornenie na TV** 1 minútu pred vypnutím (dá sa vypnúť v Možnostiach)
 - **Tlačidlá ovládača** ako entity (Domov, Späť, šípky, OK, Nastavenia, Rýchle menu, hlasitosť, kanály…); menej používané sú predvolene vypnuté a zapneš ich na stránke zariadenia
@@ -31,7 +31,7 @@ Skopíruj priečinok `custom_components/lg_webos_extras` do `/config/custom_comp
 
 Ak máš k TV pripojený Fire TV s integráciou [Fire2MQTT](https://github.com/Harrypulvirenti/Fire2MQTT), výber **Aplikácia** vie spúšťať aplikácie priamo na ňom:
 
-1. LG webOS Extras → **Konfigurovať**
+1. LG webOS Extras → **Konfigurovať** → **Všeobecné nastavenia**
 2. **Fire TV** – vyber prehrávač z Fire2MQTT
 3. **Vstup TV** – HDMI vstup, kde je Fire TV (TV sa naň pred spustením prepne)
 4. **Aplikácie na Fire TV** – `Názov=balíček`, predvolene:
@@ -46,6 +46,15 @@ TiviMate tieto údaje neposiela cez žiadne API, preto je v priečinku [`tivimat
 Integrácia vytvorí senzory **TiviMate kanál** a **TiviMate program** s číslom kanála, časom a nasledujúcim programom.
 Každá inštancia má vlastnú cestu webhooku v **Konfigurovať**. Pre každý Fire TV použi cestu z možností jeho televízora.
 [Návod na inštaláciu TiviMate Channel Bridge](tivimate-bridge/README.md).
+
+## Vlastný časovač a režimy TV
+
+- Zmenou entity **Vlastná dĺžka časovača** hneď spustíš odpočet na 1 až 1 440 minút. Vo výbere **Časovač vypnutia** ho môžeš znovu spustiť položkou **Vlastný čas**. Tlačidlo **Časovač +15 minút** predĺži aktuálny odpočet alebo spustí 15-minútový odpočet.
+- V **Konfigurovať** nastav **Režim Film**, **Režim Hranie** alebo **Režim Noc**. Na zapnutom televízore ich spustíš tlačidlami na stránke zariadenia. Každý režim môže nastaviť vstup TV alebo aplikáciu Fire TV, zvukový výstup a hlasitosť. Prázdne polia sa preskočia.
+
+## Pripomienky TiviMate
+
+V **Konfigurovať → Pripomienky TiviMate** zapni upozornenia a nastav predstih od 1 do 30 minút. Oznámenie príde do Home Assistantu, keď sleduješ kanál a informačná lišta TiviMate poslala názov nasledujúceho programu aj čas aktuálneho programu v 24-hodinovom formáte. Pri prepnutí kanála sa čakajúca pripomienka aktualizuje podľa nových údajov.
 
 ## Príklad karty na dashboard
 
